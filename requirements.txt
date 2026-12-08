@@ -1,0 +1,17 @@
+# FastAPI service and multipart uploads.
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.19
+
+# Elasticsearch indexing, search, aggregations, and _explain evidence.
+elasticsearch==8.17.0
+
+# LangGraph coordinates the multi-agent workflow for the demo trace.
+langgraph==1.2.25
+
+# Local trainable anomaly model over log templates, severity, and metrics.
+scikit-learn==1.9.1
+
+# Test client and backend checks.
+httpx==0.28.1
+pytest==8.3.4

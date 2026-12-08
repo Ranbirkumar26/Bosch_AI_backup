@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>LogPulse Day 1 Milestone 1</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #f5f1ea;
+        --surface: #fffdf8;
+        --panel: #f9f7f0;
+        --panel-strong: #ece7dc;
+        --ink: #1d2522;
+        --muted: #68736e;
+        --line: #d9d2c5;
+        --accent: #0b6f68;
+        --accent-strong: #074d49;
+        --danger: #b3272d;
+        --warn: #a05d00;
+        --ok: #1d7f4f;
+        --code: #17211f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 15% 12%, rgba(11, 111, 104, 0.18), transparent 34%),
+          radial-gradient(circle at 84% 20%, rgba(179, 39, 45, 0.1), transparent 30%),
+          linear-gradient(135deg, rgba(255, 253, 248, 0.72), rgba(236, 231, 220, 0.48));
+      }
+
+      .grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.18;
+        background-image:
+          linear-gradient(rgba(29, 37, 34, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(29, 37, 34, 0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        padding: 76px;
+      }
+
+      .scene {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .brand {
+        position: absolute;
+        top: 42px;
+        left: 64px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 30px;
+        font-weight: 800;
+      }
+
+      .brand-mark {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        color: var(--accent);
+        font-size: 32px;
+      }
+
+      .meta {
+        position: absolute;
+        top: 54px;
+        right: 72px;
+        color: var(--muted);
+        font-size: 22px;
+        letter-spacing: 0;
+      }
+
+      h1, h2, h3, p {
+        margin: 0;
+      }
+
+      .hero {
+        display: grid;
+        align-content: center;
+        gap: 28px;
+        width: 1120px;
+        height: 100%;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 28px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      .headline {
+        font-size: 116px;
+        line-height: 0.98;
+        max-width: 1180px;
+        letter-spacing: 0;
+      }
+
+      .subhead {
+        color: var(--muted);
+        font-size: 38px;
+        line-height: 1.22;
+        max-width: 980px;
+      }
+
+      .checklist {
+        display: grid;
+        gap: 18px;
+        margin-top: 20px;
+        width: 880px;
+      }
+
+      .check-row {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 8px;
+        font-size: 30px;
+        font-weight: 700;
+      }
+
+      .tick {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        background: var(--accent);
+        color: white;
+        border-radius: 50%;
+        font-weight: 900;
+      }
+
+      .workspace {
+        position: absolute;
+        inset: 122px 70px 70px 70px;
+        display: grid;
+        grid-template-columns: 360px 1fr 440px;
+        gap: 24px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 16px 50px rgba(29, 37, 34, 0.08);
+      }
+
+      .panel-title {
+        color: var(--ink);
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 22px;
+      }
+
+      .field-label {
+        color: var(--muted);
+        font-size: 20px;
+        margin-bottom: 8px;
+      }
+
+      .select,
+      .button,
+      .upload {
+        height: 58px;
+        border: 2px solid var(--line);
+        background: var(--panel);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 18px;
+      }
+
+      .button {
+        justify-content: center;
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      .summary-card {
+        background: var(--panel);
+        border: 2px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+      }
+
+      .summary-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 18px;
+        margin-bottom: 6px;
+      }
+
+      .summary-card strong {
+        font-size: 34px;
+      }
+
+      .log-box {
+        background: var(--code);
+        color: #d9ebe7;
+        border-radius: 10px;
+        height: 630px;
+        overflow: hidden;
+        padding: 18px 0;
+        font-family: "SFMono-Regular", Consolas, monospace;
+        font-size: 20px;
+        line-height: 1.5;
+      }
+
+      .log-line {
+        display: grid;
+        grid-template-columns: 72px 1fr;
+        padding: 4px 18px;
+      }
+
+      .line-no {
+        color: #98b6ae;
+      }
+
+      .log-line.hot {
+        background: rgba(11, 111, 104, 0.34);
+      }
+
+      .explore-panel {
+        display: grid;
+        gap: 16px;
+      }
+
+      .chip-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .chip {
+        padding: 10px 14px;
+        border: 2px solid var(--line);
+        background: var(--panel);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .mini-card {
+        border: 2px solid var(--line);
+        background: var(--panel);
+        border-radius: 10px;
+        padding: 18px;
+      }
+
+      .mini-card h3 {
+        font-size: 22px;
+        margin-bottom: 12px;
+      }
+
+      .kv {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 20px;
+        color: var(--muted);
+        margin: 8px 0;
+      }
+
+      .kv strong {
+        color: var(--ink);
+      }
+
+      .caption {
+        position: absolute;
+        left: 76px;
+        bottom: 54px;
+        color: var(--accent-strong);
+        font-size: 32px;
+        font-weight: 800;
+      }
+
+      .cursor {
+        position: absolute;
+        width: 34px;
+        height: 34px;
+        background: var(--ink);
+        clip-path: polygon(0 0, 0 100%, 28% 76%, 50% 100%, 66% 88%, 45% 65%, 100% 65%);
+        z-index: 12;
+      }
+
+      .final-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 56px;
+        align-items: center;
+        height: 100%;
+      }
+
+      .proof-card {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 46px;
+        box-shadow: 0 22px 70px rgba(29, 37, 34, 0.1);
+      }
+
+      .proof-card h2 {
+        font-size: 74px;
+        line-height: 1;
+        margin-bottom: 30px;
+      }
+
+      .ready {
+        font-size: 64px;
+        font-weight: 900;
+        color: var(--accent);
+      }
+
+      .done-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: white;
+        background: var(--accent);
+        padding: 16px 22px;
+        border-radius: 999px;
+        font-size: 24px;
+        font-weight: 900;
+        margin-top: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="logpulse-demo"
+      data-start="0"
+      data-width="1920"
+      data-height="1080"
+      data-duration="20"
+      data-fps="30"
+    >
+      <div class="backdrop"></div>
+      <div class="grain"></div>
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div>LogPulse</div>
+      </div>
+      <div class="meta">Bosch AI Hackathon - Day 1</div>
+
+      <audio
+        id="music"
+        data-start="0"
+        data-duration="20"
+        data-track-index="20"
+        data-volume="0.14"
+        src="assets/music/happy-beats-business-moves-vol-11-by-ende-dot-app.mp3"
+      ></audio>
+      <audio id="click-sfx" data-start="5.78" data-track-index="21" data-volume="0.42" src="assets/sfx/click_003.ogg"></audio>
+      <audio id="switch-sfx" data-start="9.02" data-track-index="22" data-volume="0.32" src="assets/sfx/switch_004.ogg"></audio>
+      <audio id="drop-sfx" data-start="13.02" data-track-index="23" data-volume="0.34" src="assets/sfx/drop_001.ogg"></audio>
+      <audio id="bong-sfx" data-start="17.92" data-track-index="24" data-volume="0.38" src="assets/sfx/bong_001.ogg"></audio>
+
+      <section id="scene-1" class="clip" data-start="0" data-duration="4" data-track-index="1">
+        <div class="scene">
+          <div class="hero">
+            <div class="eyebrow">Setup & Exploration</div>
+            <h1 class="headline">Day 1 Milestone 1 is real.</h1>
+            <p class="subhead">Load logs, inspect structure, identify signals before agent work begins.</p>
+            <div class="checklist">
+              <div class="check-row"><span class="tick">1</span><span>Load and explore dataset</span></div>
+              <div class="check-row"><span class="tick">2</span><span>Understand log format</span></div>
+              <div class="check-row"><span class="tick">3</span><span>Identify services, events, metrics</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scene-2" class="clip" data-start="4" data-duration="4" data-track-index="1">
+        <div class="scene">
+          <div class="workspace">
+            <div class="panel control">
+              <div class="panel-title">Dataset</div>
+              <div class="field-label">Synthetic fixture</div>
+              <div class="select">OpenStack Kalaki</div>
+              <div class="button">Run synthetic</div>
+              <div class="field-label">External import</div>
+              <div class="select">LogHub HDFS</div>
+              <div class="summary">
+                <div class="summary-card"><span>Lines</span><strong>120</strong></div>
+                <div class="summary-card"><span>Status</span><strong>Ready</strong></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-title">Workspace</div>
+              <div class="log-box">
+                <div class="log-line"><span class="line-no">57</span><span>compute-04 nova-compute INFO heartbeat ok cpu=31</span></div>
+                <div class="log-line"><span class="line-no">58</span><span>compute-01 nova-compute INFO heartbeat ok cpu=32</span></div>
+                <div class="log-line hot"><span class="line-no">60</span><span>nova-api INFO request_received boot instance vm-944</span></div>
+                <div class="log-line hot"><span class="line-no">61</span><span>nova-scheduler WARNING scheduler_selected_host compute-01</span></div>
+                <div class="log-line hot"><span class="line-no">62</span><span>nova-compute ERROR libvirtError failed to spawn instance</span></div>
+                <div class="log-line hot"><span class="line-no">63</span><span>rabbitmq ERROR rpc_timeout nova-compute did not respond</span></div>
+                <div class="log-line hot"><span class="line-no">64</span><span>nova-compute CRITICAL instance_error vm-944 state=ERROR</span></div>
+              </div>
+            </div>
+            <div class="panel explore-panel">
+              <div class="panel-title">Exploration</div>
+              <div class="mini-card"><h3>Parsed</h3><div class="kv"><span>Lines</span><strong>120</strong></div></div>
+              <div class="mini-card"><h3>Services</h3><div class="kv"><span>nova</span><strong>120</strong></div></div>
+            </div>
+          </div>
+          <div class="cursor"></div>
+          <div class="caption">Step 1: load dataset into the workspace.</div>
+        </div>
+      </section>
+
+      <section id="scene-3" class="clip" data-start="8" data-duration="4" data-track-index="1">
+        <div class="scene">
+          <div class="workspace">
+            <div class="panel">
+              <div class="panel-title">Fields detected</div>
+              <div class="chip-grid schema-chips">
+                <span class="chip">original_line_no</span>
+                <span class="chip">timestamp</span>
+                <span class="chip">service</span>
+                <span class="chip">component</span>
+                <span class="chip">severity</span>
+                <span class="chip">message</span>
+                <span class="chip">template</span>
+                <span class="chip">session_id</span>
+                <span class="chip">metric_name</span>
+                <span class="chip">metric_value</span>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-title">Sample line</div>
+              <div class="log-box">
+                <div class="log-line hot"><span class="line-no">62</span><span>2026-12-07T09:20Z compute-01 nova-compute ERROR req-77 libvirtError failed to spawn instance</span></div>
+                <div class="log-line"><span class="line-no">map</span><span>timestamp | component | service | severity | session | message</span></div>
+              </div>
+            </div>
+            <div class="panel explore-panel">
+              <div class="panel-title">Structure</div>
+              <div class="mini-card"><h3>Line numbers</h3><div class="kv"><span>Preserved</span><strong>Yes</strong></div></div>
+              <div class="mini-card"><h3>Sessions</h3><div class="kv"><span>req-* keys</span><strong>detected</strong></div></div>
+            </div>
+          </div>
+          <div class="caption">Step 2: inspect schema, fields, and log shape.</div>
+        </div>
+      </section>
+
+      <section id="scene-4" class="clip" data-start="12" data-duration="4" data-track-index="1">
+        <div class="scene">
+          <div class="final-grid">
+            <div class="proof-card">
+              <h2>Signals found before agents run.</h2>
+              <p class="subhead">Services, templates, components, and metrics are visible in the first exploration pass.</p>
+            </div>
+            <div class="explore-panel signal-cards">
+              <div class="mini-card"><h3>Services</h3><div class="kv"><span>nova</span><strong>120</strong></div><div class="kv"><span>nova-compute</span><strong>115</strong></div></div>
+              <div class="mini-card"><h3>Events</h3><div class="kv"><span>heartbeat template</span><strong>115</strong></div><div class="kv"><span>libvirtError</span><strong>1</strong></div></div>
+              <div class="mini-card"><h3>Metrics</h3><div class="kv"><span>cpu</span><strong>present</strong></div><div class="kv"><span>severity mix</span><strong>ready</strong></div></div>
+            </div>
+          </div>
+          <div class="caption">Step 3: identify services, events, and metrics.</div>
+        </div>
+      </section>
+
+      <section id="scene-5" class="clip" data-start="16" data-duration="4" data-track-index="1">
+        <div class="scene">
+          <div class="final-grid">
+            <div>
+              <div class="eyebrow">Milestone proof</div>
+              <h1 class="headline">Setup & Exploration complete.</h1>
+              <div class="done-pill">Ready for agents</div>
+            </div>
+            <div class="checklist final-checks">
+              <div class="check-row"><span class="tick">✓</span><span>Load and explore dataset</span></div>
+              <div class="check-row"><span class="tick">✓</span><span>Understand log format and structure</span></div>
+              <div class="check-row"><span class="tick">✓</span><span>Identify key services, events, metrics</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      tl.from("#scene-1 .eyebrow", { y: 32, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.2);
+      tl.from("#scene-1 .headline", { y: 46, opacity: 0, duration: 0.58, ease: "power3.out" }, 0.48);
+      tl.from("#scene-1 .subhead", { y: 24, opacity: 0, duration: 0.5, ease: "power2.out" }, 1.05);
+      tl.from("#scene-1 .check-row", { x: -42, opacity: 0, duration: 0.42, stagger: 0.18, ease: "power3.out" }, 1.6);
+
+      tl.from("#scene-2 .workspace", { y: 34, opacity: 0, duration: 0.52, ease: "power3.out" }, 4.18);
+      tl.fromTo("#scene-2 .cursor", { x: 208, y: 284, opacity: 0 }, { x: 235, y: 318, opacity: 1, duration: 0.42, ease: "power2.out" }, 4.82);
+      tl.to("#scene-2 .cursor", { x: 230, y: 350, scale: 0.86, duration: 0.18, ease: "power2.inOut" }, 5.72);
+      tl.to("#scene-2 .button", { scale: 0.96, duration: 0.14, ease: "power2.inOut", yoyo: true, repeat: 1 }, 5.75);
+      tl.from("#scene-2 .summary-card", { y: 24, opacity: 0, duration: 0.36, stagger: 0.12, ease: "power3.out" }, 6.08);
+      tl.from("#scene-2 .caption", { y: 22, opacity: 0, duration: 0.38, ease: "power2.out" }, 6.65);
+
+      tl.from("#scene-3 .panel", { y: 32, opacity: 0, duration: 0.5, stagger: 0.1, ease: "power3.out" }, 8.18);
+      tl.from("#scene-3 .chip", { y: 20, opacity: 0, duration: 0.28, stagger: 0.07, ease: "power2.out" }, 8.86);
+      tl.from("#scene-3 .log-line", { x: -28, opacity: 0, duration: 0.38, stagger: 0.1, ease: "power2.out" }, 9.8);
+      tl.from("#scene-3 .caption", { y: 22, opacity: 0, duration: 0.38, ease: "power2.out" }, 10.84);
+
+      tl.from("#scene-4 .proof-card", { x: -58, opacity: 0, duration: 0.56, ease: "power3.out" }, 12.18);
+      tl.from("#scene-4 .mini-card", { x: 48, opacity: 0, duration: 0.42, stagger: 0.18, ease: "power3.out" }, 12.86);
+      tl.from("#scene-4 .kv", { x: 24, opacity: 0, duration: 0.24, stagger: 0.06, ease: "power2.out" }, 13.45);
+      tl.from("#scene-4 .caption", { y: 22, opacity: 0, duration: 0.38, ease: "power2.out" }, 14.46);
+
+      tl.from("#scene-5 .eyebrow", { y: 32, opacity: 0, duration: 0.42, ease: "power3.out" }, 16.16);
+      tl.from("#scene-5 .headline", { y: 42, opacity: 0, duration: 0.58, ease: "power3.out" }, 16.42);
+      tl.from("#scene-5 .final-checks .check-row", { x: 50, opacity: 0, duration: 0.42, stagger: 0.18, ease: "power3.out" }, 17.2);
+      tl.from("#scene-5 .done-pill", { y: 28, scale: 0.94, opacity: 0, duration: 0.44, ease: "back.out(1.6)" }, 18.12);
+
+      tl.to(".backdrop", { scale: 1.04, duration: 20, ease: "none" }, 0);
+
+      window.__timelines["logpulse-demo"] = tl;
+    </script>
+  </body>
+</html>

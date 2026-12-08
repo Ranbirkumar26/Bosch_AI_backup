@@ -1,0 +1,1 @@
+LogPulse Day 1 Milestone 1: logs loaded, schema explored, services/events/metrics identified, and the app is ready for anomaly agents.
